@@ -1,0 +1,5 @@
+name: EpicPlugin
+version: 1.0.0
+main: hoapy.epicplugin.EpicPlugin
+api-version: "1.21"
+description: A hello world Paper plugin.
