@@ -6,7 +6,7 @@ $stubsSourceDir = Join-Path $root "compile-stubs\src\main\java"
 $stubsClassesDir = Join-Path $buildDir "stubs"
 $classesDir = Join-Path $buildDir "classes"
 $outputJar = Join-Path $buildDir "EpicPlugin.jar"
-$paperJar = Join-Path $root "lib\Paper-26.2-build30.jar"
+$paperJar = Get-ChildItem -Path (Join-Path $root "lib") -Filter "paper-api-*.jar" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 $stubSourcesFile = Join-Path $buildDir "stub-sources.txt"
 $sourcesFile = Join-Path $buildDir "sources.txt"
 $tempZip = Join-Path $buildDir "EpicPlugin.zip"
@@ -18,6 +18,10 @@ Remove-Item -Force -ErrorAction SilentlyContinue $outputJar
 Remove-Item -Force -ErrorAction SilentlyContinue $tempZip
 Remove-Item -Force -ErrorAction SilentlyContinue $stubSourcesFile
 Remove-Item -Force -ErrorAction SilentlyContinue $sourcesFile
+
+if (-not $paperJar) {
+    throw "No paper-api jar found in lib."
+}
 
 $stubJavaFiles = Get-ChildItem -Path $stubsSourceDir -Recurse -Filter *.java -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
 if ($stubJavaFiles) {
@@ -35,7 +39,7 @@ if (-not $javaFiles) {
 
 $javaFiles | Set-Content -Path $sourcesFile -Encoding ASCII
 
-javac --release 21 -cp "$stubsClassesDir;$paperJar" -d $classesDir "@$sourcesFile"
+javac --release 21 -cp "$stubsClassesDir;$paperJar.FullName" -d $classesDir "@$sourcesFile"
 if ($LASTEXITCODE -ne 0) {
     throw "javac failed while compiling plugin sources."
 }
@@ -64,4 +68,4 @@ finally {
 
 Move-Item -Force $tempZip $outputJar
 
-Write-Host "Built $outputJar"
+Write-Host "Built $outputJar using $($paperJar.Name)"
