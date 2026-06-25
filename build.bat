@@ -1,5 +1,6 @@
 @echo off
 setlocal
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1"
+cd /d "%~dp0"
+call gradlew.bat build
 if errorlevel 1 exit /b %errorlevel%
